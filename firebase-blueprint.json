@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "Folder": {
+      "title": "Folder",
+      "description": "Smart content collection folder grouping daily Instagram Stories",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["weekly", "biweekly", "monthly", "custom"] },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "archived": { "type": "boolean" },
+        "order": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "coverThumbnails": { "type": "array", "maxLength": 4 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "type", "startDate", "endDate", "archived", "order", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Individual 9:16 Instagram Story item stored inside a content folder and date",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "folderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "caption": { "type": "string", "maxLength": 2200 },
+        "ctaText": { "type": "string", "maxLength": 80 },
+        "hashtags": { "type": "array", "maxLength": 20 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "tags": { "type": "array", "maxLength": 12 },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "needs_revision", "approved", "scheduled", "published", "failed"] },
+        "source": { "type": "string", "enum": ["manual", "ai"] },
+        "order": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "watermarkText": { "type": "string", "maxLength": 80 },
+        "watermarkPosition": { "type": "string", "enum": ["top-right", "top-left", "bottom-right", "bottom-left"] },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "brandVoiceId": { "type": "string", "maxLength": 128 },
+        "aiModel": { "type": "string", "maxLength": 80 },
+        "unverifiedNotes": { "type": "string", "maxLength": 1000 },
+        "lastReviewNote": { "type": "string", "maxLength": 600 },
+        "lastReviewerName": { "type": "string", "maxLength": 100 },
+        "igMediaId": { "type": "string", "maxLength": 128 },
+        "igError": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "folderId", "date", "title", "mediaType", "status", "source", "order", "createdAt", "updatedAt"]
+    },
+    "ReferenceDesign": {
+      "title": "ReferenceDesign",
+      "description": "Uploaded or curated visual reference design for AI style learning",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "tags": { "type": "array", "maxLength": 12 },
+        "colorPalette": { "type": "array", "maxLength": 6 },
+        "designStyle": { "type": "string", "maxLength": 200 },
+        "layoutNotes": { "type": "string", "maxLength": 600 },
+        "typographyNotes": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "imageUrl", "createdAt"]
+    },
+    "BrandVoice": {
+      "title": "BrandVoice",
+      "description": "Custom Brand Voice preset applied automatically to generated Persian ad copy",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tonePreset": { "type": "string", "enum": ["formal_industrial", "bold_promotional", "consultative_expert", "minimal_luxury", "friendly_modern", "custom"] },
+        "customInstructions": { "type": "string", "maxLength": 1000 },
+        "defaultHashtags": { "type": "array", "maxLength": 20 },
+        "watermarkText": { "type": "string", "maxLength": 80 },
+        "watermarkPosition": { "type": "string", "enum": ["top-right", "top-left", "bottom-right", "bottom-left"] },
+        "watermarkOpacity": { "type": "number" },
+        "bannedPhrases": { "type": "array", "maxLength": 30 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "tonePreset", "isDefault", "createdAt", "updatedAt"]
+    },
+    "AbTest": {
+      "title": "AbTest",
+      "description": "A/B testing experiment comparing two AI story variations for the same day",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "folderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storyAId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storyBId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "windowStart": { "type": "string", "maxLength": 40 },
+        "windowEnd": { "type": "string", "maxLength": 40 },
+        "primaryMetric": { "type": "string", "enum": ["replies", "taps_back", "reach", "taps_forward"] },
+        "status": { "type": "string", "enum": ["draft", "running", "completed"] },
+        "winnerStoryId": { "type": "string", "maxLength": 128 },
+        "lastSyncedAt": { "type": "string", "maxLength": 40 },
+        "insightsStatus": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "date", "folderId", "storyAId", "storyBId", "windowStart", "windowEnd", "primaryMetric", "status", "createdAt", "updatedAt"]
+    },
+    "PublishJob": {
+      "title": "PublishJob",
+      "description": "Instagram Story publishing queue item and execution log",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storyTitle": { "type": "string", "maxLength": 160 },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["queued", "publishing", "published", "failed"] },
+        "attempts": { "type": "number" },
+        "igMediaId": { "type": "string", "maxLength": 128 },
+        "errorMessage": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "storyId", "storyTitle", "status", "attempts", "createdAt", "updatedAt"]
+    },
+    "WorkspaceSetting": {
+      "title": "WorkspaceSetting",
+      "description": "User workspace preferences without PII or secrets",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandName": { "type": "string", "maxLength": 100 },
+        "instagramHandle": { "type": "string", "maxLength": 60 },
+        "dailyStoryTarget": { "type": "number" },
+        "defaultFolderType": { "type": "string", "enum": ["weekly", "biweekly", "monthly", "custom"] },
+        "demoInitialized": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "brandName", "dailyStoryTarget", "defaultFolderType", "demoInitialized", "updatedAt"]
+    },
+    "StoryReview": {
+      "title": "StoryReview",
+      "description": "Reviewer feedback and approval decision recorded for a story",
+      "type": "object",
+      "properties": {
+        "storyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "decision": { "type": "string", "enum": ["comment", "needs_revision", "approved"] },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyOwnerId", "authorUid", "authorName", "decision", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/Folder" },
+      "description": "Owner-scoped content folders (weekly, biweekly, monthly, custom)"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Owner-scoped Instagram Stories organized by folder and Gregorian date"
+    },
+    "/stories/{storyId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/StoryReview" },
+      "description": "Reviewer feedback and approval decisions for a story"
+    },
+    "/references/{refId}": {
+      "schema": { "$ref": "#/entities/ReferenceDesign" },
+      "description": "Owner-scoped visual reference designs for AI Story Studio"
+    },
+    "/brandVoices/{voiceId}": {
+      "schema": { "$ref": "#/entities/BrandVoice" },
+      "description": "Owner-scoped Brand Voice customization presets"
+    },
+    "/abTests/{testId}": {
+      "schema": { "$ref": "#/entities/AbTest" },
+      "description": "Owner-scoped A/B testing experiments comparing two story variations"
+    },
+    "/publishJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/PublishJob" },
+      "description": "Owner-scoped Instagram publishing queue jobs and logs"
+    },
+    "/workspaceSettings/{uid}": {
+      "schema": { "$ref": "#/entities/WorkspaceSetting" },
+      "description": "Owner-scoped workspace preferences keyed by user UID"
+    }
+  }
+}

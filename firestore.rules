@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || isStr(data[key], maxLen);
+    }
+
+    function isOptList(data, key, maxSize) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxSize &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    function isDateIso(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidFolder(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'type', 'startDate', 'endDate', 'archived', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'type', 'startDate', 'endDate', 'archived', 'order', 'description', 'coverThumbnails', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isStr(data.title, 120) && data.title.size() >= 1
+        && data.type in ['weekly', 'biweekly', 'monthly', 'custom']
+        && isDateIso(data.startDate)
+        && isDateIso(data.endDate)
+        && data.archived is bool
+        && data.order is number
+        && isOptStr(data, 'description', 500)
+        && isOptList(data, 'coverThumbnails', 4)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasAll(['ownerId', 'folderId', 'date', 'title', 'mediaType', 'status', 'source', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'folderId', 'date', 'title', 'headline', 'caption', 'ctaText',
+          'hashtags', 'mediaUrl', 'mediaType', 'category', 'tags', 'status', 'source',
+          'order', 'notes', 'scheduledAt', 'watermarkText', 'watermarkPosition',
+          'accentColor', 'brandVoiceId', 'aiModel', 'unverifiedNotes',
+          'lastReviewNote', 'lastReviewerName', 'igMediaId',
+          'igError', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isValidId(data.folderId)
+        && isDateIso(data.date)
+        && isStr(data.title, 160) && data.title.size() >= 1
+        && data.mediaType in ['image', 'video']
+        && data.status in ['draft', 'pending_approval', 'needs_revision', 'approved', 'scheduled', 'published', 'failed']
+        && data.source in ['manual', 'ai']
+        && data.order is number
+        && isOptStr(data, 'headline', 180)
+        && isOptStr(data, 'caption', 2200)
+        && isOptStr(data, 'ctaText', 80)
+        && isOptList(data, 'hashtags', 20)
+        && isOptStr(data, 'mediaUrl', 1000)
+        && isOptStr(data, 'category', 80)
+        && isOptList(data, 'tags', 12)
+        && isOptStr(data, 'notes', 1000)
+        && isOptStr(data, 'scheduledAt', 40)
+        && isOptStr(data, 'watermarkText', 80)
+        && (!('watermarkPosition' in data) || data.watermarkPosition in ['top-right', 'top-left', 'bottom-right', 'bottom-left'])
+        && isOptStr(data, 'accentColor', 20)
+        && isOptStr(data, 'brandVoiceId', 128)
+        && isOptStr(data, 'aiModel', 80)
+        && isOptStr(data, 'unverifiedNotes', 1000)
+        && isOptStr(data, 'lastReviewNote', 600)
+        && isOptStr(data, 'lastReviewerName', 100)
+        && isOptStr(data, 'igMediaId', 128)
+        && isOptStr(data, 'igError', 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoryReview(data) {
+      return data.keys().hasAll(['storyOwnerId', 'authorUid', 'authorName', 'decision', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['storyOwnerId', 'authorUid', 'authorName', 'decision', 'comment', 'createdAt'])
+        && isValidId(data.storyOwnerId)
+        && data.authorUid is string && data.authorUid == request.auth.uid
+        && isStr(data.authorName, 100) && data.authorName.size() >= 1
+        && data.decision in ['comment', 'needs_revision', 'approved']
+        && isStr(data.comment, 1000) && data.comment.size() >= 1
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReference(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'category', 'imageUrl', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'category', 'tags', 'colorPalette',
+          'designStyle', 'layoutNotes', 'typographyNotes', 'imageUrl', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isStr(data.name, 140) && data.name.size() >= 1
+        && isStr(data.category, 80)
+        && isStr(data.imageUrl, 1000)
+        && isOptList(data, 'tags', 12)
+        && isOptList(data, 'colorPalette', 6)
+        && isOptStr(data, 'designStyle', 200)
+        && isOptStr(data, 'layoutNotes', 600)
+        && isOptStr(data, 'typographyNotes', 400)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBrandVoice(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'tonePreset', 'isDefault', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'tonePreset', 'customInstructions', 'defaultHashtags',
+          'watermarkText', 'watermarkPosition', 'watermarkOpacity', 'bannedPhrases',
+          'isDefault', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isStr(data.name, 100) && data.name.size() >= 1
+        && data.tonePreset in ['formal_industrial', 'bold_promotional', 'consultative_expert', 'minimal_luxury', 'friendly_modern', 'custom']
+        && data.isDefault is bool
+        && isOptStr(data, 'customInstructions', 1000)
+        && isOptList(data, 'defaultHashtags', 20)
+        && isOptStr(data, 'watermarkText', 80)
+        && (!('watermarkPosition' in data) || data.watermarkPosition in ['top-right', 'top-left', 'bottom-right', 'bottom-left'])
+        && (!('watermarkOpacity' in data) || (data.watermarkOpacity is number && data.watermarkOpacity >= 0.1 && data.watermarkOpacity <= 1.0))
+        && isOptList(data, 'bannedPhrases', 30)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAbTest(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'date', 'folderId', 'storyAId', 'storyBId', 'windowStart', 'windowEnd', 'primaryMetric', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'date', 'folderId', 'storyAId', 'storyBId',
+          'windowStart', 'windowEnd', 'primaryMetric', 'status', 'winnerStoryId',
+          'lastSyncedAt', 'insightsStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isStr(data.title, 160) && data.title.size() >= 1
+        && isDateIso(data.date)
+        && isValidId(data.folderId)
+        && isValidId(data.storyAId)
+        && isValidId(data.storyBId)
+        && isStr(data.windowStart, 40)
+        && isStr(data.windowEnd, 40)
+        && data.primaryMetric in ['replies', 'taps_back', 'reach', 'taps_forward']
+        && data.status in ['draft', 'running', 'completed']
+        && isOptStr(data, 'winnerStoryId', 128)
+        && isOptStr(data, 'lastSyncedAt', 40)
+        && isOptStr(data, 'insightsStatus', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublishJob(data) {
+      return data.keys().hasAll(['ownerId', 'storyId', 'storyTitle', 'status', 'attempts', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'storyId', 'storyTitle', 'scheduledAt', 'status',
+          'attempts', 'igMediaId', 'errorMessage', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isValidId(data.storyId)
+        && isStr(data.storyTitle, 160)
+        && data.status in ['queued', 'publishing', 'published', 'failed']
+        && data.attempts is number && data.attempts >= 0 && data.attempts <= 50
+        && isOptStr(data, 'scheduledAt', 40)
+        && isOptStr(data, 'igMediaId', 128)
+        && isOptStr(data, 'errorMessage', 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceSetting(data) {
+      return data.keys().hasAll(['ownerId', 'brandName', 'dailyStoryTarget', 'defaultFolderType', 'demoInitialized', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'brandName', 'instagramHandle', 'dailyStoryTarget', 'defaultFolderType', 'demoInitialized', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && isStr(data.brandName, 100)
+        && isOptStr(data, 'instagramHandle', 60)
+        && data.dailyStoryTarget is number && data.dailyStoryTarget >= 1 && data.dailyStoryTarget <= 100
+        && data.defaultFolderType in ['weekly', 'biweekly', 'monthly', 'custom']
+        && data.demoInitialized is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /folders/{folderId} {
+      allow get: if isSignedIn() && isValidId(folderId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(folderId) && isValidFolder(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(folderId) && isValidFolder(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'startDate', 'endDate', 'archived', 'order', 'description', 'coverThumbnails', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(folderId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /stories/{storyId} {
+      allow get: if isSignedIn() && isValidId(storyId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(storyId) && isValidStory(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(storyId) && isValidStory(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'folderId', 'date', 'title', 'headline', 'caption', 'ctaText', 'hashtags',
+          'mediaUrl', 'mediaType', 'category', 'tags', 'status', 'order', 'notes',
+          'scheduledAt', 'watermarkText', 'watermarkPosition', 'accentColor',
+          'brandVoiceId', 'unverifiedNotes', 'lastReviewNote', 'lastReviewerName',
+          'igMediaId', 'igError', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(storyId) && existing().ownerId == request.auth.uid;
+
+      match /reviews/{reviewId} {
+        allow get: if isSignedIn() && isValidId(storyId) && isValidId(reviewId)
+          && existing().storyOwnerId == request.auth.uid;
+        allow list: if isSignedIn() && isValidId(storyId)
+          && existing().storyOwnerId == request.auth.uid;
+        allow create: if isVerified() && isValidId(storyId) && isValidId(reviewId)
+          && isValidStoryReview(incoming())
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/stories/$(storyId)).data.ownerId == incoming().storyOwnerId
+          && incoming().storyOwnerId == request.auth.uid;
+        allow delete: if isVerified() && isValidId(storyId) && isValidId(reviewId)
+          && existing().storyOwnerId == request.auth.uid;
+      }
+    }
+
+    match /references/{refId} {
+      allow get: if isSignedIn() && isValidId(refId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(refId) && isValidReference(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isVerified() && isValidId(refId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /brandVoices/{voiceId} {
+      allow get: if isSignedIn() && isValidId(voiceId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(voiceId) && isValidBrandVoice(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(voiceId) && isValidBrandVoice(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tonePreset', 'customInstructions', 'defaultHashtags',
+          'watermarkText', 'watermarkPosition', 'watermarkOpacity',
+          'bannedPhrases', 'isDefault', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(voiceId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /abTests/{testId} {
+      allow get: if isSignedIn() && isValidId(testId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(testId) && isValidAbTest(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(testId) && isValidAbTest(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'date', 'windowStart', 'windowEnd', 'primaryMetric',
+          'status', 'winnerStoryId', 'lastSyncedAt', 'insightsStatus', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(testId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /publishJobs/{jobId} {
+      allow get: if isSignedIn() && isValidId(jobId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(jobId) && isValidPublishJob(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(jobId) && isValidPublishJob(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'scheduledAt', 'status', 'attempts', 'igMediaId', 'errorMessage', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(jobId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /workspaceSettings/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && uid == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(uid) && uid == request.auth.uid
+        && isValidWorkspaceSetting(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(uid) && uid == request.auth.uid
+        && isValidWorkspaceSetting(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'instagramHandle', 'dailyStoryTarget',
+          'defaultFolderType', 'demoInitialized', 'updatedAt'
+        ]);
+    }
+  }
+}

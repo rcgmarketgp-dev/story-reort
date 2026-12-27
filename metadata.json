@@ -1,0 +1,6 @@
+{
+  "name": "StoryFlow",
+  "description": "استودیوی هوشمند مدیریت، طراحی، زمان‌بندی، انتشار و تحلیل استوری‌های اینستاگرام ویژه تیم‌های بازاریابی و برندهای صنعتی مانند گروه تجاری رضایی (RCG)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #0B0D14;
+  --color-midnight: #141824;
+  --color-surface: #1B2130;
+  --color-accent: #536DFF;
+  --color-violet: #8A5CFF;
+  --color-highlight: #35D6C5;
+  --color-ink: #F5F7FF;
+  --color-muted: #9299AD;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #0B0D14;
+  --bg-secondary: #141824;
+  --bg-surface: #1B2130;
+  --accent-primary: #536DFF;
+  --accent-secondary: #8A5CFF;
+  --accent-highlight: #35D6C5;
+  --text-primary: #F5F7FF;
+  --text-muted: #9299AD;
+}
+
+html,
+body {
+  font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+  background-color: #0B0D14;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(83, 109, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(53, 214, 197, 0.08), transparent 55%),
+    radial-gradient(rgba(245, 247, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+  color: #F5F7FF;
+  direction: rtl;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for dark studio workspace */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(146, 153, 173, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(146, 153, 173, 0.4);
+}
+
+/* Atmospheric glass surface used sparingly for overlays & floating action controls */
+.studio-glass {
+  background: rgba(20, 24, 36, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 247, 255, 0.08);
+}
+
+.story-aspect {
+  aspect-ratio: 9 / 16;
+}
+
+/* Print-ready styles for PDF / Print reports */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b0d14 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-surface {
+    background: #ffffff !important;
+    color: #0b0d14 !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+
+  .print-text-dark {
+    color: #0b0d14 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
